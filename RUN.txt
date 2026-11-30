@@ -1,0 +1,105 @@
+NURA - START UP / RUN INSTRUCTIONS
+==================================
+
+Project folder:  D:\Python\Programs\nura
+Three parts, three terminals (VS Code: Terminal > New Terminal, or the + button).
+Start them in this order and leave all three open while you use the app.
+
+
+BEFORE YOU START
+----------------
+MongoDB must be running. On Windows it normally runs as a service already.
+Quick check:  open a terminal, type  mongosh  , and see if it connects.
+Type  exit  to leave it.
+
+
+TERMINAL 1 - SERVER
+-------------------
+    cd D:\Python\Programs\nura\server
+    npm run dev
+
+Wait for:   Nura API listening on http://localhost:5000
+
+
+TERMINAL 2 - MODEL SERVICE (the quiz model)
+-------------------------------------------
+    cd D:\Python\Programs\nura\model-service
+    .\.venv\Scripts\python.exe -m uvicorn app.main:app --env-file .env --host 127.0.0.1 --port 8000
+
+Wait for:   Uvicorn running on http://127.0.0.1:8000
+(A warning about "default admin password" is harmless. Ignore it.)
+
+
+TERMINAL 3 - CLIENT (the website)
+---------------------------------
+    cd D:\Python\Programs\nura\client
+    npm run dev
+
+Open the address it prints, usually:   http://localhost:5173
+Press Ctrl+Shift+R once if the page looks old.
+
+
+LOGGING IN
+----------
+Admin:   admin@nura.local   +   the ADMIN_PASSWORD in server\.env
+         (an "Admin" link appears in the navbar)
+Others:  click "Get started" and create an account.
+
+
+STOPPING
+--------
+Press Ctrl+C in each of the three terminals.
+
+
+AFTER YOU GET A NEW ZIP (an update)
+-----------------------------------
+1. Stop all three terminals (Ctrl+C).
+2. Extract the zip into  D:\Python\Programs  (NOT inside the nura folder).
+   Choose "Replace the files in the destination".
+   Your .env files, node_modules, .venv and uploads are not in the zip,
+   so they stay as they are.
+3. In the server folder run  npm install  once (new packages are possible).
+   In the client folder run  npm install  only if I tell you the client
+   got a new package.
+4. Start the three terminals as above.
+
+
+IF SOMETHING GOES WRONG
+-----------------------
+"JWT_SECRET is missing"
+    server\.env is missing or misnamed. It must be exactly  .env  inside
+    the server folder.
+
+Server cannot connect to MongoDB (port 27017)
+    MongoDB is not running. Start it, then restart Terminal 1.
+
+Quiz says "quiz service is not available"
+    Terminal 2 (model service) is not running.
+
+Quiz says "quiz service returned an error"
+    NURA_SERVICE_KEY is different in server\.env and model-service\.env.
+    Make both exactly the same, then restart Terminals 1 and 2.
+
+A port is already in use (5000, 8000 or 5173)
+    An old terminal is still running. Close it (Ctrl+C), then start again.
+
+Page looks old or broken after an update
+    Press Ctrl+Shift+R in the browser.
+
+Forgot the admin password / no Admin link
+    The password in server\.env only counts the first time the server
+    creates the admin. To reset, open  mongosh  and type these one at a
+    time (press Enter after each):
+
+        use nura
+        db.users.deleteOne({ email: "admin@nura.local" })
+        exit
+
+    Then set ADMIN_PASSWORD in server\.env to the password you want and
+    restart Terminal 1. It should print "Admin account created".
+
+
+KEEP SECRET
+-----------
+Do not share or upload server\.env or model-service\.env. They contain
+your JWT_SECRET, admin password and service key.
